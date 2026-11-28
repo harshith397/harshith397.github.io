@@ -2,6 +2,10 @@ import React, { useEffect, useRef, useState, useCallback, useMemo } from "react"
 import * as THREE from "three";
 import { gsap } from "gsap";
 import {
+  setupPearlGlobeScene,
+  createPearlGlobeMaterial,
+} from "../theme/pearlGlobe";
+import {
   SiReact,
   SiFastapi,
   SiDocker,
@@ -554,26 +558,15 @@ const ProjectTechGlobe = ({
     container.appendChild(renderer.domElement);
     rendererRef.current = renderer;
 
-    // 4. Soft Diffuse Studio Lighting (No harsh hotspots)
-    const ambientLight = new THREE.AmbientLight(0xffffff, 1.15);
-    scene.add(ambientLight);
+    // 4. Studio Environment & Warm Diffuse Lighting (Glossy Ivory/Pearl Spheres)
+    const { pearlTexture, dispose: disposePearlScene } = setupPearlGlobeScene(
+      scene,
+      renderer
+    );
 
-    const hemiLight = new THREE.HemisphereLight(0xffffff, 0xf1f5f9, 0.75);
-    scene.add(hemiLight);
-
-    const softFillLight = new THREE.DirectionalLight(0xffffff, 0.4);
-    softFillLight.position.set(6, 14, 12);
-    scene.add(softFillLight);
-
-    // 5. Central Project Globe Mesh (Matte ceramic finish)
+    // 5. Central Project Globe Mesh (Glossy warm-ivory pearl ceramic finish)
     const centerGeo = new THREE.SphereGeometry(orbitConfig.centerRadius, 64, 64);
-    const centerMat = new THREE.MeshStandardMaterial({
-      color: new THREE.Color(theme.sphereColor),
-      roughness: 0.62,
-      metalness: 0.0,
-      transparent: true,
-      opacity: 1.0,
-    });
+    const centerMat = createPearlGlobeMaterial(pearlTexture, 1.0);
     const centerMesh = new THREE.Mesh(centerGeo, centerMat);
     centerMesh.position.set(0, 0, 0);
     centerMesh.userData = {
@@ -592,14 +585,8 @@ const ProjectTechGlobe = ({
       const initialAngle = (index / total) * Math.PI * 2 - Math.PI / 2;
       const itemId = `tech-${index}-${name}`;
 
-      const geo = new THREE.SphereGeometry(orbitConfig.techRadius, 32, 32);
-      const mat = new THREE.MeshStandardMaterial({
-        color: new THREE.Color(config.sphereBg),
-        roughness: 0.6,
-        metalness: 0.0,
-        transparent: true,
-        opacity: 0,
-      });
+      const geo = new THREE.SphereGeometry(orbitConfig.techRadius, 48, 48);
+      const mat = createPearlGlobeMaterial(pearlTexture, 0);
 
       const mesh = new THREE.Mesh(geo, mat);
       mesh.position.set(0, 0, 0);
@@ -741,6 +728,7 @@ const ProjectTechGlobe = ({
         }
       });
 
+      disposePearlScene();
       if (renderer.domElement && container.contains(renderer.domElement)) {
         container.removeChild(renderer.domElement);
       }
@@ -867,7 +855,7 @@ const ProjectTechGlobe = ({
                 <div className="project-tech-satellite-icon">
                   <IconComponent
                     size={isMobile ? 22 : 28}
-                    color={item.logoColor || "#FFFFFF"}
+                    color={item.brandColor || "#09090b"}
                   />
                 </div>
 

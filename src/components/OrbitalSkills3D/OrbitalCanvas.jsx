@@ -2,6 +2,10 @@ import React, { useEffect, useRef, useState, useCallback } from "react";
 import * as THREE from "three";
 import { gsap } from "gsap";
 import {
+  setupPearlGlobeScene,
+  createPearlGlobeMaterial,
+} from "../../theme/pearlGlobe";
+import {
   SiPython,
   SiReact,
   SiTypescript,
@@ -141,7 +145,18 @@ const CATEGORY_ICONS = {
 };
 
 /**
- * Soft Diffuse Ambient Contact Shadow Texture
+ * Resolves authentic brand colors with high-contrast optimization on white ceramic spheres
+ */
+const getSkillBrandColor = (skill) => {
+  if (!skill) return "#09090b";
+  if (skill.id === "react") return "#087ea4"; // High contrast React blue on white
+  if (skill.id === "react-native") return "#09090b";
+  if (skill.id === "tailwind") return "#06b6d4";
+  return skill.brandColor || "#09090b";
+};
+
+/**
+ * Soft Diffuse Ambient Contact Shadow Texture for White Canvas
  */
 const createShadowTexture = () => {
   const canvas = document.createElement("canvas");
@@ -149,10 +164,10 @@ const createShadowTexture = () => {
   canvas.height = 128;
   const ctx = canvas.getContext("2d");
   const gradient = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
-  gradient.addColorStop(0, "rgba(15, 23, 42, 0.28)");
-  gradient.addColorStop(0.35, "rgba(15, 23, 42, 0.12)");
-  gradient.addColorStop(0.7, "rgba(15, 23, 42, 0.03)");
-  gradient.addColorStop(1, "rgba(15, 23, 42, 0)");
+  gradient.addColorStop(0, "rgba(0, 0, 0, 0.2)");
+  gradient.addColorStop(0.35, "rgba(0, 0, 0, 0.09)");
+  gradient.addColorStop(0.7, "rgba(0, 0, 0, 0.025)");
+  gradient.addColorStop(1, "rgba(0, 0, 0, 0)");
   ctx.fillStyle = gradient;
   ctx.fillRect(0, 0, 128, 128);
 
@@ -184,6 +199,7 @@ const OrbitalCanvas = ({
   const mainOrbitLineRef = useRef(null);
   const childOrbitLineRef = useRef(null);
   const shadowTextureRef = useRef(null);
+  const pearlTextureRef = useRef(null);
 
   const globalAngleRef = useRef(0);
   const isOrbitingRef = useRef(true);
@@ -309,19 +325,12 @@ const OrbitalCanvas = ({
     container.appendChild(renderer.domElement);
     rendererRef.current = renderer;
 
-    // ── SOFT DIFFUSE STUDIO LIGHTING (NO HARSH SPOTLIGHTS / GLARE!) ─────────
-    // Soft, uniform ambient light illuminates all sides evenly
-    const ambientLight = new THREE.AmbientLight(0xffffff, 1.15);
-    scene.add(ambientLight);
-
-    // Subtle hemisphere light for soft vertical gradation
-    const hemiLight = new THREE.HemisphereLight(0xffffff, 0xf1f5f9, 0.75);
-    scene.add(hemiLight);
-
-    // Gentle diffuse directional fill (low intensity, no spotlight glare!)
-    const softFillLight = new THREE.DirectionalLight(0xffffff, 0.4);
-    softFillLight.position.set(6, 14, 12);
-    scene.add(softFillLight);
+    // ── STUDIO ENVIRONMENT & WARM DIFFUSE LIGHTING (GLOSSY IVORY/PEARL SPHERES) ──
+    const { pearlTexture, dispose: disposePearlScene } = setupPearlGlobeScene(
+      scene,
+      renderer
+    );
+    pearlTextureRef.current = pearlTexture;
 
     const shadowTexture = createShadowTexture();
     shadowTextureRef.current = shadowTexture;
@@ -340,15 +349,15 @@ const OrbitalCanvas = ({
 
     const orbitGeo = new THREE.BufferGeometry().setFromPoints(points);
     const orbitMat = new THREE.LineBasicMaterial({
-      color: 0xcbd5e1,
+      color: 0xd4d4d8,
       transparent: true,
-      opacity: 0.55,
+      opacity: 0.65,
     });
     const mainOrbitLine = new THREE.LineLoop(orbitGeo, orbitMat);
     scene.add(mainOrbitLine);
     mainOrbitLineRef.current = mainOrbitLine;
 
-    // ── CREATE MAIN CATEGORY PLANETS (MATTE/SATIN CERAMIC FINISH) ───────────
+    // ── CREATE MAIN CATEGORY PLANETS (PRISTINE WHITE CERAMIC FINISH) ─────────
     const categoryMeshes = new Map();
     const totalCategories = data.length;
 
@@ -361,14 +370,8 @@ const OrbitalCanvas = ({
       pos.applyAxisAngle(new THREE.Vector3(1, 0, 0), orbitConfig.inclination);
 
       const sphereGeo = new THREE.SphereGeometry(orbitConfig.categoryRadius, 64, 64);
-      // Diffuse matte material: NO harsh spotlight glare or shiny white hotspots!
-      const sphereMat = new THREE.MeshStandardMaterial({
-        color: new THREE.Color(cat.color),
-        roughness: 0.62,
-        metalness: 0.0,
-        transparent: true,
-        opacity: 1.0,
-      });
+      // Glossy warm-ivory pearl ceramic finish matching reference globe
+      const sphereMat = createPearlGlobeMaterial(pearlTexture, 1.0);
 
       const sphereMesh = new THREE.Mesh(sphereGeo, sphereMat);
       sphereMesh.position.copy(pos);
@@ -389,7 +392,7 @@ const OrbitalCanvas = ({
       const shadowMat = new THREE.MeshBasicMaterial({
         map: shadowTexture,
         transparent: true,
-        opacity: 0.65,
+        opacity: 0.45,
         depthWrite: false,
       });
       const shadowMesh = new THREE.Mesh(shadowGeo, shadowMat);
@@ -558,6 +561,8 @@ const OrbitalCanvas = ({
       });
 
       if (shadowTexture) shadowTexture.dispose();
+      disposePearlScene();
+      pearlTextureRef.current = null;
       if (renderer.domElement && container.contains(renderer.domElement)) {
         container.removeChild(renderer.domElement);
       }
@@ -796,19 +801,12 @@ const OrbitalCanvas = ({
 
     // Pure floating satellites: No dummy wireframe lines or edge-on ground shadow planes!
 
-    // Spawn each child skill sphere with its familiar brand color & matte finish
+    // Spawn each child skill sphere with matching glossy warm-ivory pearl finish
     skills.forEach((skill, index) => {
       const initialAngle = (index / total) * Math.PI * 2;
 
-      const geo = new THREE.SphereGeometry(orbitConfig.skillRadius, 32, 32);
-      // Soft matte finish without spotlight glare
-      const mat = new THREE.MeshStandardMaterial({
-        color: new THREE.Color(skill.sphereBg || skill.brandColor),
-        roughness: 0.6,
-        metalness: 0.0,
-        transparent: true,
-        opacity: 0,
-      });
+      const geo = new THREE.SphereGeometry(orbitConfig.skillRadius, 48, 48);
+      const mat = createPearlGlobeMaterial(pearlTextureRef.current, 0);
 
       const mesh = new THREE.Mesh(geo, mat);
       mesh.position.set(0, 0, 0); // Burst from center outwards
@@ -944,18 +942,22 @@ const OrbitalCanvas = ({
       const intersects = raycasterRef.current.intersectObjects(categoryMeshList);
 
       if (intersects.length > 0) {
+        container.style.cursor = "pointer";
         const hit = intersects[0].object;
         const catId = hit.userData.id;
         if (hoveredIdRef.current !== catId) {
           hoveredIdRef.current = catId;
           gsap.to(hit.scale, { x: 1.08, y: 1.08, z: 1.08, duration: 0.2 });
         }
-      } else if (hoveredIdRef.current) {
-        const prev = categoryMeshesRef.current.get(hoveredIdRef.current);
-        if (prev) {
-          gsap.to(prev.mesh.scale, { x: 1.0, y: 1.0, z: 1.0, duration: 0.2 });
+      } else {
+        container.style.cursor = isOrbitingRef.current ? "grab" : "default";
+        if (hoveredIdRef.current) {
+          const prev = categoryMeshesRef.current.get(hoveredIdRef.current);
+          if (prev) {
+            gsap.to(prev.mesh.scale, { x: 1.0, y: 1.0, z: 1.0, duration: 0.2 });
+          }
+          hoveredIdRef.current = null;
         }
-        hoveredIdRef.current = null;
       }
     }
 
@@ -967,18 +969,22 @@ const OrbitalCanvas = ({
       const intersects = raycasterRef.current.intersectObjects(skillMeshList);
 
       if (intersects.length > 0) {
+        container.style.cursor = "pointer";
         const hit = intersects[0].object;
         const skillId = hit.userData.id;
         if (hoveredIdRef.current !== skillId) {
           hoveredIdRef.current = skillId;
           gsap.to(hit.scale, { x: 1.18, y: 1.18, z: 1.18, duration: 0.2 });
         }
-      } else if (hoveredIdRef.current) {
-        const prev = skillMeshesRef.current.get(hoveredIdRef.current);
-        if (prev) {
-          gsap.to(prev.mesh.scale, { x: 1.0, y: 1.0, z: 1.0, duration: 0.2 });
+      } else {
+        container.style.cursor = "default";
+        if (hoveredIdRef.current) {
+          const prev = skillMeshesRef.current.get(hoveredIdRef.current);
+          if (prev) {
+            gsap.to(prev.mesh.scale, { x: 1.0, y: 1.0, z: 1.0, duration: 0.2 });
+          }
+          hoveredIdRef.current = null;
         }
-        hoveredIdRef.current = null;
       }
     }
   };
@@ -1049,8 +1055,18 @@ const OrbitalCanvas = ({
               className="orbital-planet-label"
               style={{ opacity: 0 }}
             >
-              <CategoryIcon size={isMobile ? 18 : 22} className="orbital-planet-icon" />
-              <span>{item.name}</span>
+              <CategoryIcon
+                size={isMobile ? 18 : 22}
+                className="orbital-planet-icon"
+                style={{ color: item.color }}
+              />
+              <div className="orbital-planet-title-row">
+                <span
+                  className="orbital-planet-dot"
+                  style={{ backgroundColor: item.color }}
+                />
+                <span className="orbital-planet-title">{item.name}</span>
+              </div>
             </div>
           );
         })}
@@ -1079,10 +1095,10 @@ const OrbitalCanvas = ({
                 {IconComponent ? (
                   <IconComponent
                     size={isMobile ? 22 : 30}
-                    color={item.logoColor || "#FFFFFF"}
+                    color={getSkillBrandColor(item)}
                   />
                 ) : (
-                  <span className="text-sm font-bold text-white">{item.name.charAt(0)}</span>
+                  <span className="text-sm font-semibold text-zinc-950">{item.name.charAt(0)}</span>
                 )}
               </div>
 

@@ -3,13 +3,12 @@ import { motion, useInView } from "framer-motion";
 import RevealHeading from "./RevealHeading";
 import OrbitalSkills3D from "./OrbitalSkills3D/OrbitalSkills3D";
 import PlanetarySkillsPortfolio from "./PlanetarySkillsPortfolio";
+import GridBackground from "./GridBackground";
 
 /**
  * Skills Section
- * Minimalist 3D Orbital Skills Portfolio (Section 20 Implementation)
- * - Transparent Glass Central Category Sphere with title inside
- * - 3D Technology-Logo Spheres with authentic logos & titles underneath
- * - Smooth camera transitions and zero desktop/mobile clipping
+ * Minimalist 3D Orbital Skills Portfolio
+ * Replicates the Hero section's crisp white theme, typography, and subtle architectural grid
  */
 const Skills = ({ id }) => {
   const sectionRef = useRef(null);
@@ -19,9 +18,11 @@ const Skills = ({ id }) => {
     <section
       id={id}
       ref={sectionRef}
-      className="w-full px-3 xs:px-6 sm:px-10 md:px-16 lg:px-24 py-16 sm:py-24 md:py-28 bg-white border-t border-black/[0.05]"
+      className="relative w-full px-3 xs:px-6 sm:px-10 md:px-16 lg:px-24 py-16 sm:py-24 md:py-28 bg-white border-t border-black/[0.05] overflow-hidden"
     >
-      <div className="max-w-6xl mx-auto flex flex-col items-center">
+      <GridBackground color="#000" opacity={0.05} size={54} />
+
+      <div className="relative z-10 max-w-6xl mx-auto flex flex-col items-center">
         {/* Section Header */}
         <div className="w-full flex flex-col items-start mb-6 sm:mb-10 pb-4 border-b border-zinc-100">
           <RevealHeading text="Skills" />
