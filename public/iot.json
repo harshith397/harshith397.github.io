@@ -2,5 +2,9 @@
   {
     "question": "LED",
     "code": "import sys\nimport time\n\nlibpath = \"/home/pi/Adafruit-Raspberry-Pi-Python-Code/Adafruit_MCP230xx\"\nsys.path.append(libpath)\n\nfrom Adafruit_MCP230xx import Adafruit_MCP230XX\n\nmcp = Adafruit_MCP230XX(busnum=1, address=0x20, num_gpios=16)\n\n# Red LED pins\nmcp.config(0, mcp.OUTPUT)   # RED LED1\nmcp.config(3, mcp.OUTPUT)   # RED LED2\nmcp.config(6, mcp.OUTPUT)   # RED LED3\n\n# Turn all 3 red LEDs ON\nmcp.output(0, 1)\nmcp.output(3, 1)\nmcp.output(6, 1)\ntime.sleep(2)\n\n# Turn them OFF\nmcp.output(0, 0)\nmcp.output(3, 0)\nmcp.output(6, 0)\n"
+  },
+  {
+    "question": "buzzer",
+    "code": "import sys\nimport time\n\nlibpath = \"/home/pi/Adafruit-Raspberry-Pi-Python-Code/Adafruit_MCP230xx\"\nsys.path.append(libpath)\n\nfrom Adafruit_MCP230xx import Adafruit_MCP230XX\n\nmcp = Adafruit_MCP230XX(busnum=1, address=0x20, num_gpios=16)\n\n# Buzzer as output\nmcp.config(12, mcp.OUTPUT)\n\n# Push buttons as inputs (with pull-up)\nmcp.config(10, mcp.INPUT)\nmcp.config(11, mcp.INPUT)\nmcp.pullup(10, 1)\nmcp.pullup(11, 1)\n\nwhile True:\n    if mcp.input(10) == 0:      # button 1 pressed -> buzzer ON\n        mcp.output(12, 1)\n    if mcp.input(11) == 0:      # button 2 pressed -> buzzer OFF\n        mcp.output(12, 0)\n    time.sleep(0.1)\n"
   }
 ]
