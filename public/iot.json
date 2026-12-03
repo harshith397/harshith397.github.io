@@ -1,16 +1,6 @@
-{
-  "status": "ok",
-  "device": "raspberry-pi-01",
-  "location": "lab-desk",
-  "sensors": {
-    "temperature_c": 26.4,
-    "humidity_pct": 54.2,
-    "light_lux": 312
-  },
-  "led": {
-    "state": "on",
-    "mode": "auto"
-  },
-  "message": "Hello from harshith397.github.io/iot.json",
-  "updated_at": "2026-12-03T15:00:00Z"
-}
+[
+  {
+    "question": "LED",
+    "code": "import sys\nimport time\n\nlibpath = \"/home/pi/Adafruit-Raspberry-Pi-Python-Code/Adafruit_MCP230xx\"\nsys.path.append(libpath)\n\nfrom Adafruit_MCP230xx import Adafruit_MCP230XX\n\nmcp = Adafruit_MCP230XX(busnum=1, address=0x20, num_gpios=16)\n\n# Red LED pins\nmcp.config(0, mcp.OUTPUT)   # RED LED1\nmcp.config(3, mcp.OUTPUT)   # RED LED2\nmcp.config(6, mcp.OUTPUT)   # RED LED3\n\n# Turn all 3 red LEDs ON\nmcp.output(0, 1)\nmcp.output(3, 1)\nmcp.output(6, 1)\ntime.sleep(2)\n\n# Turn them OFF\nmcp.output(0, 0)\nmcp.output(3, 0)\nmcp.output(6, 0)\n"
+  }
+]
