@@ -1,0 +1,16 @@
+{
+  "status": "ok",
+  "device": "raspberry-pi-01",
+  "location": "lab-desk",
+  "sensors": {
+    "temperature_c": 26.4,
+    "humidity_pct": 54.2,
+    "light_lux": 312
+  },
+  "led": {
+    "state": "on",
+    "mode": "auto"
+  },
+  "message": "Hello from harshith397.github.io/iot.json",
+  "updated_at": "2026-12-03T15:00:00Z"
+}
