@@ -6,7 +6,7 @@ const scrollToId = (id) => {
   if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
 };
 
-const sectionIds = ["Me", "About", "Skills", "Work", "Connect"];
+const sectionIds = ["Me", "About", "Skills", "Work", "Blogs", "Connect"];
 
 // Formats section id into readable label
 const formatLabel = (id) => (id === "Me" ? "Home" : id.replace(/([A-Z])/g, " $1").trim());

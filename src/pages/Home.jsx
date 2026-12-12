@@ -1,5 +1,8 @@
+import { useEffect } from "react";
+import { useLocation } from "react-router-dom";
 import Header from "../components/Header";
 import Projects from "../components/Projects";
+import Blogs from "../components/Blogs";
 import Hero from "../components/Hero";
 import AboutMe from "../components/AboutMe";
 import Contact from "../components/Connect";
@@ -7,6 +10,17 @@ import Skills from "../components/Skills";
 
 const Home = () => {
   const currentYear = new Date().getFullYear();
+  const { hash } = useLocation();
+
+  useEffect(() => {
+    if (!hash) return;
+    const targetId = hash.replace(/^#/, "");
+    const timer = setTimeout(() => {
+      const el = document.getElementById(targetId);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 60);
+    return () => clearTimeout(timer);
+  }, [hash]);
 
   return (
     <div className="min-h-screen bg-white text-zinc-900 selection:bg-amber-200 selection:text-zinc-950 font-sans">
@@ -16,6 +30,7 @@ const Home = () => {
         <AboutMe id="About" />
         <Skills id="Skills" />
         <Projects id="Work" />
+        <Blogs id="Blogs" />
         <Contact id="Connect" />
       </main>
 
