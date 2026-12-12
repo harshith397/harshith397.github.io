@@ -64,7 +64,7 @@ const Contact = ({ id }) => {
             Let's work together.
           </h2>
           <p className="text-sm sm:text-base md:text-lg text-zinc-500 max-w-lg mx-auto font-normal leading-relaxed">
-            Have an engineering challenge, an ambitious project, or an internship opportunity?
+            Have an engineering challenge, an ambitious project?
             I'd love to talk.
           </p>
         </motion.div>

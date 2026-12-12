@@ -10,6 +10,7 @@
   --font-serif: 'Instrument Serif', 'Newsreader', Georgia, serif;
   --font-hand: 'Caveat', cursive;
   --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, monospace;
+  --font-typewriter: 'Courier Prime', 'JetBrains Mono', ui-monospace, monospace;
 }
 
 :root {
@@ -75,4 +76,34 @@ body {
 
 .font-handwriting {
   font-family: var(--font-hand);
+}
+
+@keyframes cursor-idle-pulse {
+  0%, 100% {
+    opacity: 0.95;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.animate-cursor-pulse {
+  animation: cursor-idle-pulse 1.15s ease-in-out infinite;
+}
+
+.clean-scrollbar::-webkit-scrollbar {
+  width: 4px;
+}
+
+.clean-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.clean-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.12);
+  border-radius: 9999px;
+}
+
+.clean-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 0, 0, 0.24);
 }

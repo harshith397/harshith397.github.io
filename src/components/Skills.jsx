@@ -1,14 +1,15 @@
 import React, { useRef } from "react";
 import { motion, useInView } from "framer-motion";
 import RevealHeading from "./RevealHeading";
+import CircularSkillsCarousel from "./CircularSkillsCarousel";
 import OrbitalSkills3D from "./OrbitalSkills3D/OrbitalSkills3D";
 import PlanetarySkillsPortfolio from "./PlanetarySkillsPortfolio";
-import GridBackground from "./GridBackground";
+import { PLANETARY_SKILLS_DATA } from "../data/skills";
 
 /**
  * Skills Section
- * Minimalist 3D Orbital Skills Portfolio
- * Replicates the Hero section's crisp white theme, typography, and subtle architectural grid
+ * Smartwatch-inspired Circular Curved Vertical Carousel
+ * Replicates the portfolio's crisp white theme, typography, and subtle architectural grid
  */
 const Skills = ({ id }) => {
   const sectionRef = useRef(null);
@@ -20,8 +21,6 @@ const Skills = ({ id }) => {
       ref={sectionRef}
       className="relative w-full px-3 xs:px-6 sm:px-10 md:px-16 lg:px-24 py-16 sm:py-24 md:py-28 bg-white border-t border-black/[0.05] overflow-hidden"
     >
-      <GridBackground color="#000" opacity={0.05} size={54} />
-
       <div className="relative z-10 max-w-6xl mx-auto flex flex-col items-center">
         {/* Section Header */}
         <div className="w-full flex flex-col items-start mb-6 sm:mb-10 pb-4 border-b border-zinc-100">
@@ -29,19 +28,19 @@ const Skills = ({ id }) => {
           <div className="mt-2 w-10 h-[1.5px] bg-zinc-200" />
         </div>
 
-        {/* 3D Minimalist Orbital Skills Experience */}
+        {/* Circular Curved Vertical Carousel */}
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
           className="w-full"
         >
-          <OrbitalSkills3D />
+          <CircularSkillsCarousel categories={PLANETARY_SKILLS_DATA} />
         </motion.div>
       </div>
     </section>
   );
 };
 
-export { PlanetarySkillsPortfolio, OrbitalSkills3D };
+export { CircularSkillsCarousel, PlanetarySkillsPortfolio, OrbitalSkills3D };
 export default Skills;

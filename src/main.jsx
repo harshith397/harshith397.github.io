@@ -10,8 +10,8 @@ createRoot(document.getElementById('root')).render(
   <StrictMode>
     <ReactLenis root
   options={{
-    lerp: 0.05,
-    wheelMultiplier: 0.3
+    lerp: 0.07,
+    wheelMultiplier: 0.7
   }}>
       <App />
     </ReactLenis>
