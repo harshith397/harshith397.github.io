@@ -57,5 +57,26 @@ while True:
     time.sleep(0.1)
 </p>
 <p>--------</p>
+<p>BME with thingspeak</p>
+<p style="white-space:pre-wrap">import sys
+import time
+import urllib.request as url
+
+pathstr = "/home/pi/TS-iot-kit-demo/Democode/BME280"
+sys.path.append(pathstr)
+
+import BME280lib as bme
+
+while True:
+    t, p, h = bme.readBME280All()
+    print("Temperature:", t)
+    print("Humidity:", h)
+    print("Pressure:", p)
+
+    urlstr = "https://api.thingspeak.com/update?api_key=YOUR_WRITE_API_KEY&amp;field1=%s&amp;field2=%s&amp;field3=%s" % (t, p, h)
+    url.urlopen(urlstr)
+    time.sleep(5)
+</p>
+<p>--------</p>
 </body>
 </html>
